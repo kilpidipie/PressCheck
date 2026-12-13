@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BadgeCheck,
@@ -16,13 +16,17 @@ import {
   X,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
-import { getAuditHistory, getUserName, saveUserName } from '../utils/storage';
+import { useUser } from '../context/UserContext';
+import { getAuditHistory } from '../utils/storage';
+
+const NAME_PATTERN = /^[A-Za-zÀ-ÖØ-öø-ÿ\s.']+$/;
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
-  const [userName, setUserName] = useState<string>(() => getUserName());
+  const { userName, setUserName } = useUser();
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(userName);
+  const [nameError, setNameError] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [historyCount, setHistoryCount] = useState(0);
 
@@ -44,11 +48,28 @@ export const HomePage: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [notifOpen]);
 
+  if (!userName) {
+    return <Navigate to="/" replace />;
+  }
+
   const handleSaveName = (e: React.FormEvent) => {
     e.preventDefault();
-    const saved = saveUserName(draftName);
-    setUserName(saved);
+    const trimmed = draftName.trim();
+    if (trimmed.length < 2) {
+      setNameError('Nama minimal 2 karakter.');
+      return;
+    }
+    if (trimmed.length > 30) {
+      setNameError('Nama maksimal 30 karakter.');
+      return;
+    }
+    if (!NAME_PATTERN.test(trimmed)) {
+      setNameError('Nama hanya boleh berisi huruf, spasi, titik, dan apostrof.');
+      return;
+    }
+    const saved = setUserName(trimmed);
     setDraftName(saved);
+    setNameError('');
     setEditingName(false);
   };
 
@@ -134,6 +155,7 @@ export const HomePage: React.FC = () => {
               type="button"
               onClick={() => {
                 setDraftName(userName);
+                setNameError('');
                 setEditingName(true);
               }}
               className="h-10 max-w-[124px] sm:max-w-[140px] px-2.5 rounded-xl bg-white/12 border border-white/20 backdrop-blur-[8px] flex items-center gap-1.5 text-xs font-semibold text-white hover:bg-white/20 pc-interactive min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
@@ -313,13 +335,19 @@ export const HomePage: React.FC = () => {
                 <input
                   id="user-name-input"
                   type="text"
-                  maxLength={32}
+                  maxLength={35}
                   value={draftName}
-                  onChange={(e) => setDraftName(e.target.value)}
+                  onChange={(e) => {
+                    setDraftName(e.target.value);
+                    if (nameError) setNameError('');
+                  }}
                   placeholder="Masukkan nama Anda"
                   autoFocus
                   className="w-full h-11 px-3.5 rounded-xl border border-[#D9E2F2] text-sm text-[#0F1B33] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
                 />
+                {nameError && (
+                  <p className="mt-1.5 text-xs font-medium text-[#DC2626]">{nameError}</p>
+                )}
               </div>
               <div className="flex gap-2">
                 <button

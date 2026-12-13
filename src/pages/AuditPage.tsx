@@ -245,7 +245,7 @@ export const AuditPage: React.FC = () => {
     if (step > 0) {
       setStep((s) => s - 1);
     } else {
-      navigate('/');
+      navigate('/beranda');
     }
   };
 
@@ -1146,7 +1146,7 @@ export const AuditPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/beranda')}
                 className="h-10 px-4 text-xs font-semibold text-[#64748B] hover:text-[#14284B]"
               >
                 Selesai

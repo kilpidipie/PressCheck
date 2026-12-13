@@ -47,20 +47,25 @@ function writeJSON<T>(key: string, value: T): void {
   }
 }
 
-export function getUserName(): string {
+export function getStoredUserName(): string {
   try {
     const raw = localStorage.getItem(KEYS.USER_NAME);
     if (!raw || !raw.trim()) {
-      return 'Pengguna';
+      return '';
     }
-    return raw;
+    return raw.trim();
   } catch {
-    return 'Pengguna';
+    return '';
   }
 }
 
+export function getUserName(): string {
+  return getStoredUserName() || 'Pengguna';
+}
+
 export function saveUserName(name: string): string {
-  const cleaned = name.trim() || 'Pengguna';
+  const cleaned = name.trim();
+  if (!cleaned) return '';
   try {
     localStorage.setItem(KEYS.USER_NAME, cleaned);
   } catch {

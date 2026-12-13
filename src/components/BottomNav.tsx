@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ClipboardCheck, History, Home, Newspaper } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { path: '/', label: 'Beranda', icon: Home },
+  { path: '/beranda', label: 'Beranda', icon: Home },
   { path: '/audit', label: 'Audit', icon: ClipboardCheck },
   { path: '/media', label: 'Media', icon: Newspaper },
   { path: '/riwayat', label: 'Riwayat', icon: History },
@@ -14,7 +14,9 @@ export const BottomNav: React.FC = () => {
   const navigate = useNavigate();
 
   const isRouteActive = (path: string) => {
-    if (path === '/') return location.pathname === '/' || location.pathname === '/panduan';
+    if (path === '/beranda') {
+      return location.pathname === '/beranda' || location.pathname === '/panduan';
+    }
     return location.pathname.startsWith(path);
   };
 
