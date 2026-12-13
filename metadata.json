@@ -1,0 +1,6 @@
+{
+  "name": "PressCheck",
+  "description": "Cek dulu sebelum publik melihat. Periksa kelayakan naskah siaran pers, berita, dan caption sebelum dipublikasikan serta cari media publikasi sesuai anggaran.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
